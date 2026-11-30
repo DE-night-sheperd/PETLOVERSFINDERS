@@ -19,6 +19,8 @@ import {
   ArrowRight,
   Copy,
   Check,
+  Dog,
+  MessageSquare,
 } from "lucide-react";
 import { usePLFStore } from "@/lib/store";
 import { DogCard } from "@/components/DogCard";
@@ -28,17 +30,29 @@ export default function DogDetailPage() {
   const router = useRouter();
   const dogId = String(params.id);
 
-  const { dogs, isFavorite, toggleFavorite, addToast } = usePLFStore();
+  const { dogs, isFavorite, toggleFavorite, addToast, startConversation, currentUser } = usePLFStore();
   const dog = dogs.find((item) => item.id === dogId);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
+  const handleInquireAboutDog = () => {
+    if (!dog) return;
+    startConversation(
+      dog.id,
+      `Inquiry regarding ${dog.name} (${dog.breed})`,
+      `Hi PLF Care Team, I am interested in adopting ${dog.name}. Could you please advise if a meet-and-greet can be scheduled or provide additional details about their temperament?`
+    );
+    router.push("/dashboard?tab=messages");
+  };
+
   if (!dog) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 text-center">
-        <div className="text-4xl mb-3">🐕🐾</div>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 text-stone-500 mb-4">
+          <Dog className="h-8 w-8" />
+        </div>
         <h2 className="text-2xl font-bold text-slate-900">Dog Listing Not Found</h2>
         <p className="mt-2 text-sm text-slate-500">
           This dog may have found their forever home or the listing was moved.
@@ -179,9 +193,8 @@ export default function DogDetailPage() {
                 {dog.personality_tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-200/60"
+                    className="inline-flex items-center rounded-lg bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700 border border-stone-200/60"
                   >
-                    <Sparkles className="h-3 w-3 text-amber-600" />
                     {tag}
                   </span>
                 ))}
@@ -252,25 +265,47 @@ export default function DogDetailPage() {
               </div>
             </div>
 
-            {/* Price Box */}
-            <div className="mt-6 rounded-2xl bg-slate-900 p-5 text-white">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-                    Adoption Fee (ZAR)
-                  </span>
-                  <span className="text-3xl font-extrabold text-amber-400">
-                    R {dog.listing_price_zar.toLocaleString("en-ZA")}
+            {/* Placement Security Box (Confidential Financial Listing - Admin Eyes Only) */}
+            {currentUser.role === "admin" ? (
+              <div className="mt-6 rounded-2xl bg-purple-950 p-5 text-white border border-purple-850">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-purple-300 block">
+                      Admin Financial Valuation (Confidential)
+                    </span>
+                    <span className="text-3xl font-extrabold text-amber-400">
+                      R {dog.listing_price_zar.toLocaleString("en-ZA")}
+                    </span>
+                  </div>
+                  <span className="rounded-lg bg-purple-800/80 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-200 border border-purple-700">
+                    Admin Eyes Only
                   </span>
                 </div>
-                <div className="rounded-xl bg-slate-800 p-2 text-slate-300">
-                  <Lock className="h-5 w-5 text-emerald-400" />
-                </div>
+                <p className="mt-2 text-xs text-purple-300 border-t border-purple-900 pt-2 leading-relaxed">
+                  Confidential internal placement value. Hidden from all normal users and rehomers.
+                </p>
               </div>
-              <p className="mt-2 text-xs text-slate-300 border-t border-slate-800 pt-2">
-                Held in PLF Central Escrow until SAVC Vet clearance & safe handover are confirmed.
-              </p>
-            </div>
+            ) : (
+              <div className="mt-6 rounded-2xl bg-slate-900 p-5 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                      Placement Safety
+                    </span>
+                    <span className="text-2xl font-extrabold text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                      <ShieldCheck className="h-6 w-6 text-emerald-400 shrink-0" />
+                      <span>PLF Protected Escrow</span>
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-slate-800 p-2 text-slate-300">
+                    <Lock className="h-5 w-5 text-emerald-400" />
+                  </div>
+                </div>
+                <p className="mt-2 text-xs text-slate-300 border-t border-slate-800 pt-2 leading-relaxed">
+                  Placement security is managed confidentially through PLF Operations. Zero direct cash or member pricing.
+                </p>
+              </div>
+            )}
 
             {/* Quick Specs */}
             <div className="mt-6 grid grid-cols-2 gap-3 text-xs">
@@ -307,6 +342,15 @@ export default function DogDetailPage() {
                 <span>Apply to Adopt {dog.name}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
+
+              <button
+                type="button"
+                onClick={handleInquireAboutDog}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white py-3 text-xs font-bold text-stone-800 transition hover:bg-stone-50 hover:border-brand-300 shadow-xs"
+              >
+                <MessageSquare className="h-4 w-4 text-brand-600" />
+                <span>Ask PLF Desk About {dog.name}</span>
+              </button>
 
               <button
                 type="button"

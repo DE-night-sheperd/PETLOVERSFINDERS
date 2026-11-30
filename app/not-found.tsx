@@ -4,12 +4,12 @@ import { ArrowLeft, Home, Dog } from "lucide-react";
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
-      <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-amber-50 text-4xl shadow-xs">
-        🐕🐾
+      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-50 text-brand-600 shadow-xs border border-brand-100">
+        <Dog className="h-10 w-10" />
       </div>
-      <h1 className="mt-6 text-3xl font-extrabold text-slate-900">404: Lost Puppy!</h1>
+      <h1 className="mt-6 text-3xl font-extrabold text-slate-900">404: Page Not Found</h1>
       <p className="mt-3 text-sm text-slate-500 leading-relaxed">
-        The page you are looking for seems to have trotted off. Let's get you back to safe territory!
+        The page you are looking for doesn't exist or has been moved. Let's get you back on track.
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

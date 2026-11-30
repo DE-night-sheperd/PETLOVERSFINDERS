@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, MapPin, ShieldCheck, Sparkles, ArrowRight } from "lucide-react";
+import { Heart, MapPin, ShieldCheck, ArrowRight } from "lucide-react";
 import type { DogListing } from "@/lib/types";
 import { usePLFStore } from "@/lib/store";
 
@@ -25,7 +25,7 @@ export function DogCard({ dog }: { dog: DogListing }) {
       case "vet_cleared":
         return { label: "Vet Cleared", bg: "bg-purple-50 text-purple-700 border-purple-200" };
       case "adopted":
-        return { label: "Adopted 🎉", bg: "bg-slate-100 text-slate-700 border-slate-200" };
+        return { label: "Adopted", bg: "bg-slate-100 text-slate-700 border-slate-200" };
       case "pending_review":
         return { label: "Pending Verification", bg: "bg-amber-50 text-amber-700 border-amber-200" };
       default:
@@ -36,7 +36,7 @@ export function DogCard({ dog }: { dog: DogListing }) {
   const statusBadge = getStatusBadge(dog.status);
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-soft">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white/90 backdrop-blur-sm shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-soft hover:bg-white">
       {/* Top Image & Favorite Button */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
         <Link href={`/dogs/${dog.id}`} className="block h-full w-full">
@@ -75,14 +75,12 @@ export function DogCard({ dog }: { dog: DogListing }) {
           </span>
         </div>
 
-        {/* Price Tag Overlay */}
+        {/* Admin Placement & Health Clearance Badge (No Public Price) */}
         <div className="absolute bottom-3 left-3">
-          <div className="rounded-xl bg-slate-900/85 backdrop-blur-md px-3 py-1 text-white shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-slate-300 block leading-tight">
-              Adoption Fee
-            </span>
-            <span className="text-sm font-extrabold tracking-tight">
-              R {dog.listing_price_zar.toLocaleString("en-ZA")}
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900/85 backdrop-blur-md px-3 py-1.5 text-white shadow-xs border border-white/10">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+            <span className="text-[11px] font-semibold text-stone-100">
+              Admin Vetted · SAVC Clear
             </span>
           </div>
         </div>
@@ -115,9 +113,8 @@ export function DogCard({ dog }: { dog: DogListing }) {
           {dog.personality_tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-50/80 px-2 py-0.5 text-[10px] font-medium text-amber-900 border border-amber-200/50"
+              className="inline-flex items-center rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-700 border border-stone-200/60"
             >
-              <Sparkles className="h-2.5 w-2.5 text-amber-600" />
               {tag}
             </span>
           ))}

@@ -14,6 +14,8 @@ import type {
   VaccineIncentiveApplication,
   IncentiveStatus,
   DonationPoolStats,
+  ChatConversation,
+  ChatMessage,
 } from "@/lib/types";
 import {
   initialDogListings,
@@ -24,6 +26,7 @@ import {
   demoPersonas,
   initialDonations,
   initialVaccineIncentives,
+  initialChatConversations,
 } from "@/lib/mock-data";
 
 interface PLFStoreContextType {
@@ -38,6 +41,7 @@ interface PLFStoreContextType {
   donations: Donation[];
   vaccineIncentives: VaccineIncentiveApplication[];
   donationPoolStats: DonationPoolStats;
+  conversations: ChatConversation[];
 
   // Actions
   addDog: (dog: Omit<DogListing, "id" | "created_at" | "views" | "likes">) => DogListing;
@@ -73,11 +77,17 @@ interface PLFStoreContextType {
     status: IncentiveStatus,
     adminNotes?: string
   ) => void;
+
+  // Direct Adopter / Rehomer / Admin Chat Actions
+  sendMessage: (conversationId: string, message: string, attachmentName?: string) => void;
+  startConversation: (dogId?: string, subject?: string, initialMessage?: string) => string;
+  adminReplyMessage: (conversationId: string, message: string) => void;
+  markConversationRead: (conversationId: string) => void;
 }
 
 const PLFStoreContext = createContext<PLFStoreContextType | null>(null);
 
-const STORAGE_KEY = "PLF_APP_STORAGE_V2";
+const STORAGE_KEY = "PLF_APP_STORAGE_V3";
 
 export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -92,6 +102,9 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
   const [donations, setDonations] = useState<Donation[]>(initialDonations);
   const [vaccineIncentives, setVaccineIncentives] = useState<VaccineIncentiveApplication[]>(
     initialVaccineIncentives
+  );
+  const [conversations, setConversations] = useState<ChatConversation[]>(
+    initialChatConversations
   );
 
   // Load from local storage
@@ -109,6 +122,7 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
         if (parsed.currentUser) setCurrentUser(parsed.currentUser);
         if (parsed.donations) setDonations(parsed.donations);
         if (parsed.vaccineIncentives) setVaccineIncentives(parsed.vaccineIncentives);
+        if (parsed.conversations) setConversations(parsed.conversations);
       }
     } catch (e) {
       console.warn("Could not load from localStorage:", e);
@@ -133,6 +147,7 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
           currentUser,
           donations,
           vaccineIncentives,
+          conversations,
         })
       );
     } catch (e) {
@@ -148,6 +163,7 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
     currentUser,
     donations,
     vaccineIncentives,
+    conversations,
     isHydrated,
   ]);
 
@@ -601,6 +617,149 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [donations, vaccineIncentives]);
 
+  // Direct Adopter / Rehomer / Admin Chat Actions
+  const sendMessage = useCallback(
+    (conversationId: string, messageText: string, attachmentName?: string) => {
+      if (!messageText.trim() && !attachmentName) return;
+
+      const newMsg: ChatMessage = {
+        id: "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
+        conversation_id: conversationId,
+        sender_role: currentUser.role,
+        sender_name: currentUser.name,
+        message: messageText.trim(),
+        created_at: new Date().toISOString(),
+        is_admin: currentUser.role === "admin",
+        attachment_name: attachmentName,
+      };
+
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id === conversationId) {
+            const isFromAdmin = currentUser.role === "admin";
+            return {
+              ...c,
+              last_message: messageText || (attachmentName ? `📎 Attached ${attachmentName}` : ""),
+              last_message_at: new Date().toISOString(),
+              status: isFromAdmin ? "waiting_user" : "waiting_admin",
+              unread_by_admin: isFromAdmin ? 0 : c.unread_by_admin + 1,
+              unread_by_user: isFromAdmin ? c.unread_by_user + 1 : 0,
+              messages: [...c.messages, newMsg],
+            };
+          }
+          return c;
+        })
+      );
+
+      addToast("success", "Message Sent", "Your message was sent to the PLF Care Team.");
+    },
+    [currentUser, addToast]
+  );
+
+  const adminReplyMessage = useCallback(
+    (conversationId: string, messageText: string) => {
+      if (!messageText.trim()) return;
+
+      const newMsg: ChatMessage = {
+        id: "msg-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
+        conversation_id: conversationId,
+        sender_role: "admin",
+        sender_name: "PLF Admin Desk (Officer Mokoena)",
+        message: messageText.trim(),
+        created_at: new Date().toISOString(),
+        is_admin: true,
+      };
+
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id === conversationId) {
+            return {
+              ...c,
+              last_message: messageText.trim(),
+              last_message_at: new Date().toISOString(),
+              status: "waiting_user",
+              unread_by_admin: 0,
+              unread_by_user: c.unread_by_user + 1,
+              messages: [...c.messages, newMsg],
+            };
+          }
+          return c;
+        })
+      );
+
+      addToast("success", "Reply Delivered", "Admin reply sent to the user.");
+    },
+    [addToast]
+  );
+
+  const startConversation = useCallback(
+    (dogId?: string, subject?: string, initialMessage?: string): string => {
+      const convId = "chat-conv-" + Date.now();
+      const dog = dogId ? dogs.find((d) => d.id === dogId) : undefined;
+      const effectiveSubject =
+        subject || (dog ? `Adoption inquiry regarding ${dog.name}` : "General Support Inquiry");
+
+      const initialMsgs: ChatMessage[] = initialMessage
+        ? [
+            {
+              id: "msg-" + Date.now(),
+              conversation_id: convId,
+              sender_role: currentUser.role,
+              sender_name: currentUser.name,
+              message: initialMessage,
+              created_at: new Date().toISOString(),
+              is_admin: currentUser.role === "admin",
+            },
+          ]
+        : [];
+
+      const newConversation: ChatConversation = {
+        id: convId,
+        user_name: currentUser.name,
+        user_email: currentUser.email,
+        user_role: currentUser.role === "rehomer" ? "rehomer" : "adopter",
+        dog_id: dog?.id,
+        dog_name: dog?.name,
+        dog_image: dog?.primary_image,
+        subject: effectiveSubject,
+        status: "waiting_admin",
+        created_at: new Date().toISOString(),
+        last_message: initialMessage || "Inquiry conversation opened.",
+        last_message_at: new Date().toISOString(),
+        unread_by_admin: 1,
+        unread_by_user: 0,
+        messages: initialMsgs,
+      };
+
+      setConversations((prev) => [newConversation, ...prev]);
+      addToast(
+        "success",
+        "Direct Chat Opened",
+        `You can now chat directly with PLF Administration regarding ${dog?.name || "your inquiry"}.`
+      );
+      return convId;
+    },
+    [currentUser, dogs, addToast]
+  );
+
+  const markConversationRead = useCallback(
+    (conversationId: string) => {
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id === conversationId) {
+            if (currentUser.role === "admin") {
+              return { ...c, unread_by_admin: 0 };
+            } else {
+              return { ...c, unread_by_user: 0 };
+            }
+          }
+          return c;
+        })
+      );
+    },
+    [currentUser]
+  );
+
   const resetToDefaults = useCallback(() => {
     setDogs(initialDogListings);
     setApplications(initialApplications);
@@ -611,6 +770,7 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
     setCurrentUser(demoPersonas[0]);
     setDonations(initialDonations);
     setVaccineIncentives(initialVaccineIncentives);
+    setConversations(initialChatConversations);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
@@ -631,6 +791,7 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
         donations,
         vaccineIncentives,
         donationPoolStats,
+        conversations,
         addDog,
         updateDogStatus,
         toggleFavorite,
@@ -649,6 +810,10 @@ export function PLFStoreProvider({ children }: { children: React.ReactNode }) {
         addDonation,
         submitVaccineIncentive,
         reviewVaccineIncentive,
+        sendMessage,
+        startConversation,
+        adminReplyMessage,
+        markConversationRead,
       }}
     >
       {children}

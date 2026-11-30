@@ -190,3 +190,36 @@ export interface DonationPoolStats {
   active_grants_count: number;
   remaining_pool_zar: number;
 }
+
+// -------------------------------------------------------------
+// ADOPTER / REHOMER / ADMIN DIRECT CHAT TYPES
+// -------------------------------------------------------------
+
+export interface ChatMessage {
+  id: string;
+  conversation_id: string;
+  sender_role: "adopter" | "rehomer" | "admin";
+  sender_name: string;
+  message: string;
+  created_at: string;
+  is_admin: boolean;
+  attachment_name?: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  user_name: string;
+  user_email: string;
+  user_role: "adopter" | "rehomer";
+  dog_id?: string;
+  dog_name?: string;
+  dog_image?: string;
+  subject: string;
+  status: "open" | "waiting_admin" | "waiting_user" | "resolved";
+  created_at: string;
+  last_message: string;
+  last_message_at: string;
+  unread_by_admin: number;
+  unread_by_user: number;
+  messages: ChatMessage[];
+}

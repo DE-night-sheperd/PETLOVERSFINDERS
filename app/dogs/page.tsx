@@ -32,7 +32,6 @@ function DogsCatalogContent() {
   const [selectedGender, setSelectedGender] = useState("All");
   const [selectedSize, setSelectedSize] = useState(searchParams.get("size") || "All");
   const [selectedAge, setSelectedAge] = useState("All");
-  const [maxPrice, setMaxPrice] = useState<number>(3000);
   const [sortBy, setSortBy] = useState<string>("featured");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -99,15 +98,8 @@ function DogsCatalogContent() {
       if (selectedAge === "young" && (dog.age_months < 12 || dog.age_months > 24)) return false;
       if (selectedAge === "adult" && dog.age_months <= 24) return false;
 
-      // Price filter
-      if (dog.listing_price_zar > maxPrice) {
-        return false;
-      }
-
       return true;
     }).sort((a, b) => {
-      if (sortBy === "price_asc") return a.listing_price_zar - b.listing_price_zar;
-      if (sortBy === "price_desc") return b.listing_price_zar - a.listing_price_zar;
       if (sortBy === "age_youngest") return a.age_months - b.age_months;
       if (sortBy === "popular") return b.likes - a.likes;
       // Default: featured/newest
@@ -121,7 +113,6 @@ function DogsCatalogContent() {
     selectedGender,
     selectedSize,
     selectedAge,
-    maxPrice,
     sortBy,
   ]);
 
@@ -131,8 +122,7 @@ function DogsCatalogContent() {
     (selectedLocation !== "All" ? 1 : 0) +
     (selectedGender !== "All" ? 1 : 0) +
     (selectedSize !== "All" ? 1 : 0) +
-    (selectedAge !== "All" ? 1 : 0) +
-    (maxPrice < 3000 ? 1 : 0);
+    (selectedAge !== "All" ? 1 : 0);
 
   const resetAllFilters = () => {
     setSearchQuery("");
@@ -141,7 +131,6 @@ function DogsCatalogContent() {
     setSelectedGender("All");
     setSelectedSize("All");
     setSelectedAge("All");
-    setMaxPrice(3000);
     setSortBy("featured");
   };
 
@@ -333,27 +322,6 @@ function DogsCatalogContent() {
             </div>
 
             {/* Max Adoption Fee Slider */}
-            <div>
-              <div className="flex items-center justify-between text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                <span>Max Fee</span>
-                <span className="text-brand-600 font-extrabold normal-case">
-                  R {maxPrice.toLocaleString("en-ZA")}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="900"
-                max="3000"
-                step="100"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600"
-              />
-              <div className="mt-1 flex justify-between text-[10px] text-slate-400">
-                <span>R 900</span>
-                <span>R 3,000</span>
-              </div>
-            </div>
           </div>
         </aside>
 
@@ -385,8 +353,6 @@ function DogsCatalogContent() {
                 className="rounded-xl border border-slate-200 bg-slate-50 py-1.5 px-3 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="featured">Featured / Newest</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
                 <option value="age_youngest">Youngest Age</option>
                 <option value="popular">Most Loved</option>
               </select>
@@ -445,14 +411,6 @@ function DogsCatalogContent() {
                   </button>
                 </span>
               )}
-              {maxPrice < 3000 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                  Under R {maxPrice.toLocaleString("en-ZA")}
-                  <button onClick={() => setMaxPrice(3000)} className="hover:text-red-500">
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
               <button
                 onClick={resetAllFilters}
                 className="text-xs font-bold text-brand-600 hover:text-brand-700 underline ml-1"
@@ -476,12 +434,12 @@ function DogsCatalogContent() {
           ) : (
             /* Empty State */
             <div className="mt-10 rounded-3xl border border-slate-200/90 bg-white p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-50 text-3xl">
-                🐕🔍
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
+                <Search className="h-8 w-8" />
               </div>
               <h3 className="mt-4 text-xl font-bold text-slate-900">No companions match your filters</h3>
               <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
-                Try widening your price range, clearing specific breed filters, or checking all
+                Try adjusting your size or age criteria, clearing specific breed filters, or checking all
                 regions across South Africa.
               </p>
               <button
@@ -614,8 +572,8 @@ export default function DogsPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl px-4 py-16 text-center">
-          <div className="animate-spin text-3xl mb-2">🐕</div>
-          <p className="text-slate-500 text-sm">Loading available companions...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-600 border-t-transparent mx-auto mb-3" />
+          <p className="text-slate-500 text-sm">Loading available dogs...</p>
         </div>
       }
     >

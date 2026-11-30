@@ -13,15 +13,25 @@ export default function LoginPage() {
 
   const handleQuickLogin = (role: "adopter" | "rehomer" | "admin") => {
     switchPersona(role);
-    addToast("success", "Signed In Successfully! 🚀", `Welcome to your PLF dashboard.`);
-    router.push("/dashboard");
+    addToast(
+      "success",
+      role === "admin" ? "Operations Admin Clearance Granted 🔐" : "Signed In Successfully! 🚀",
+      role === "admin"
+        ? "Access granted to PLF Operations & Escrow Center."
+        : "Welcome to your petLoversFinders member dashboard."
+    );
+    if (role === "admin") {
+      router.push("/admin");
+    } else {
+      router.push("/dashboard");
+    }
   };
 
   const handleCustomLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
     switchPersona("adopter");
-    addToast("success", "Signed In! 🐾", `Signed in as ${email}.`);
+    addToast("success", "Signed In", `Signed in as ${email}.`);
     router.push("/dashboard");
   };
 
@@ -29,8 +39,8 @@ export default function LoginPage() {
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
       <div className="rounded-[2.5rem] border border-slate-200/90 bg-white p-8 sm:p-10 shadow-soft">
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-2xl border border-brand-100">
-            🐕
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 border border-brand-100">
+            <Dog className="h-7 w-7" />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold text-slate-900">Sign in to petLoversFinders</h1>
           <p className="mt-1 text-xs text-slate-500">
@@ -41,7 +51,7 @@ export default function LoginPage() {
         {/* 1-Click Fast Persona Access */}
         <div className="mt-8 space-y-2.5">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
-            Instant 1-Click Persona Access
+            Sign In As Member Role
           </div>
 
           <button
@@ -52,8 +62,8 @@ export default function LoginPage() {
             <div className="flex items-center gap-2.5">
               <span className="text-base">👤</span>
               <div className="text-left">
-                <div>Continue as Adopter</div>
-                <div className="text-[10px] text-emerald-700 font-normal">Sipho Dlamini (Browse & Apply)</div>
+                <div>Sign in as Adopter</div>
+                <div className="text-[10px] text-emerald-700 font-normal">Sipho Dlamini (Browse Dogs & Apply)</div>
               </div>
             </div>
             <ArrowRight className="h-4 w-4 text-emerald-700" />
@@ -67,26 +77,11 @@ export default function LoginPage() {
             <div className="flex items-center gap-2.5">
               <span className="text-base">🏡</span>
               <div className="text-left">
-                <div>Continue as Rehomer</div>
-                <div className="text-[10px] text-blue-700 font-normal">Anika Van Der Merwe (List & Vouchers)</div>
+                <div>Sign in as Rehomer</div>
+                <div className="text-[10px] text-blue-700 font-normal">Anika Van Der Merwe (List & Manage Dog)</div>
               </div>
             </div>
             <ArrowRight className="h-4 w-4 text-blue-700" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleQuickLogin("admin")}
-            className="w-full flex items-center justify-between rounded-2xl border border-purple-200 bg-purple-50/60 p-3.5 text-xs font-bold text-purple-950 transition hover:bg-purple-100/70"
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="text-base">🛡️</span>
-              <div className="text-left">
-                <div>Continue as PLF Operations</div>
-                <div className="text-[10px] text-purple-700 font-normal">Admin Command Center</div>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-purple-700" />
           </button>
         </div>
 
@@ -130,6 +125,17 @@ export default function LoginPage() {
             Privacy Policy
           </Link>
           .
+        </div>
+
+        {/* Discrete Admin/Staff Access */}
+        <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+          <button
+            type="button"
+            onClick={() => handleQuickLogin("admin")}
+            className="text-[11px] font-medium text-slate-400 hover:text-purple-700 transition"
+          >
+            PLF Staff & Operations Access →
+          </button>
         </div>
       </div>
     </div>

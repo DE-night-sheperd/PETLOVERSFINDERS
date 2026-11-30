@@ -8,28 +8,35 @@ export function Footer() {
   const { resetToDefaults } = usePLFStore();
 
   return (
-    <footer className="border-t border-slate-200 bg-white text-slate-600">
+    <footer className="border-t border-stone-200/80 bg-white/80 backdrop-blur-md text-stone-600">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand info */}
           <div className="lg:col-span-2 space-y-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="text-2xl">🐕</span>
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-xs">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <circle cx="12" cy="11" r="2" fill="currentColor" />
+                  <circle cx="9" cy="8.5" r="1" fill="currentColor" />
+                  <circle cx="15" cy="8.5" r="1" fill="currentColor" />
+                </svg>
+              </div>
               <span className="text-xl font-extrabold tracking-tight text-slate-900">
                 petLovers<span className="text-brand-600">Finders</span>
               </span>
             </Link>
             <p className="max-w-sm text-xs sm:text-sm leading-relaxed text-slate-500">
-              South Africa's dedicated middleman rehoming platform & community welfare fund. We protect
-              pets with central escrow custody, pre-handover SAVC veterinary vouchers, and the
-              community-backed <strong>Bark Back Feed & Vaccinate Fund</strong>.
+              South Africa's verified pet rehoming network and community welfare fund. Dedicated to
+              humane dog rehoming with central escrow protection, pre-handover SAVC veterinary
+              clearance, and subsidized vaccinations for pets in need.
             </p>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 pt-1">
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
-                <ShieldCheck className="h-3.5 w-3.5" /> 100% Escrow Safe
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 border border-emerald-200">
+                <ShieldCheck className="h-3.5 w-3.5" /> 100% Escrow Protected
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 font-semibold text-amber-800">
-                <Heart className="h-3.5 w-3.5 fill-amber-500 text-amber-500" /> Bark Back Fund
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-1 font-semibold text-amber-800 border border-amber-200">
+                <Heart className="h-3.5 w-3.5 fill-amber-500 text-amber-500" /> Community Welfare Fund
               </span>
             </div>
           </div>

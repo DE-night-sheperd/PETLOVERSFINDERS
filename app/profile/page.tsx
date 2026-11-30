@@ -89,33 +89,46 @@ export default function ProfilePage() {
                       : "bg-emerald-100 text-emerald-800"
                   }`}
                 >
-                  {currentUser.role}
+                  {currentUser.role === "admin" ? "Operations Admin" : currentUser.role}
                 </span>
               </div>
               <div className="text-xs text-slate-500 mt-0.5">{location}</div>
             </div>
           </div>
 
+          {/* Normal users only have Adopter / Rehomer toggles. Admin is NEVER exposed to normal users. */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500">Quick Test Switch:</span>
+            <span className="text-xs font-medium text-slate-500">Member Role:</span>
             <button
+              type="button"
               onClick={() => switchPersona("adopter")}
-              className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold border border-slate-200 hover:bg-slate-100"
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
+                currentUser.role === "adopter"
+                  ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+              }`}
             >
               Adopter
             </button>
             <button
+              type="button"
               onClick={() => switchPersona("rehomer")}
-              className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold border border-slate-200 hover:bg-slate-100"
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold border transition ${
+                currentUser.role === "rehomer"
+                  ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+              }`}
             >
               Rehomer
             </button>
-            <button
-              onClick={() => switchPersona("admin")}
-              className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold border border-slate-200 hover:bg-slate-100"
-            >
-              Admin
-            </button>
+            {currentUser.role === "admin" && (
+              <Link
+                href="/admin"
+                className="rounded-lg bg-purple-600 text-white px-2.5 py-1 text-xs font-bold hover:bg-purple-700 transition"
+              >
+                Go to Admin Portal →
+              </Link>
+            )}
           </div>
         </div>
 

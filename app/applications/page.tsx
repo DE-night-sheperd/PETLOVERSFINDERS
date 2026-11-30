@@ -5,7 +5,11 @@ import { ArrowLeft, Clock, CheckCircle2, ShieldCheck, ArrowRight, Dog, FileText 
 import { usePLFStore } from "@/lib/store";
 
 export default function ApplicationsPage() {
-  const { applications, dogs } = usePLFStore();
+  const { applications, dogs, currentUser } = usePLFStore();
+
+  const myApplications = applications.filter(
+    (app) => app.applicant_email === currentUser.email || currentUser.role === "admin"
+  );
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -51,8 +55,8 @@ export default function ApplicationsPage() {
       </div>
 
       <div className="mt-8 space-y-4">
-        {applications.length > 0 ? (
-          applications.map((app) => {
+        {myApplications.length > 0 ? (
+          myApplications.map((app) => {
             const badge = getStatusBadge(app.status);
             return (
               <div
@@ -81,8 +85,17 @@ export default function ApplicationsPage() {
                       <div className="text-xs text-slate-500 mt-1">
                         Applicant: {app.applicant_name} ({app.applicant_email}) • {app.city}
                       </div>
-                      <div className="text-[11px] font-bold text-brand-700 mt-0.5">
-                        Escrow Amount: R {app.escrow_deposit_zar.toLocaleString("en-ZA")}
+                      <div className="text-[11px] font-bold mt-0.5">
+                        {currentUser.role === "admin" ? (
+                          <span className="text-purple-700 font-mono">
+                            Escrow Amount: R {app.escrow_deposit_zar.toLocaleString("en-ZA")} (Admin)
+                          </span>
+                        ) : (
+                          <span className="text-emerald-700 flex items-center gap-1">
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            Placement Status: PLF Trust Escrow Secured
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

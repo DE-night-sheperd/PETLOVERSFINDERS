@@ -24,7 +24,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const appId = String(params.applicationId);
 
-  const { applications, dogs, payEscrow } = usePLFStore();
+  const { applications, dogs, payEscrow, currentUser } = usePLFStore();
 
   const application =
     applications.find((a) => a.id === appId) ||
@@ -107,8 +107,9 @@ export default function CheckoutPage() {
           </h1>
 
           <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-            R {application.dog_price_zar.toLocaleString("en-ZA")} has been successfully deposited into the
-            central trust account for <strong>{dog.name}</strong>.
+            {currentUser.role === "admin"
+              ? `R ${application.dog_price_zar.toLocaleString("en-ZA")} has been deposited into the central trust account for ${dog.name}.`
+              : `Your adoption placement deposit has been successfully secured in the central PLF trust account for ${dog.name}.`}
           </p>
 
           {/* Certificate Receipt Box */}
@@ -128,9 +129,11 @@ export default function CheckoutPage() {
 
             <div className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4 pt-2">
               <div>
-                <span className="text-slate-400 block">Total Held</span>
+                <span className="text-slate-400 block">Placement Escrow</span>
                 <span className="font-bold text-white text-sm">
-                  R {application.dog_price_zar.toLocaleString("en-ZA")}
+                  {currentUser.role === "admin"
+                    ? `R ${application.dog_price_zar.toLocaleString("en-ZA")}`
+                    : "PLF Trust Secured"}
                 </span>
               </div>
               <div>
@@ -308,7 +311,9 @@ export default function CheckoutPage() {
                   <>
                     <Lock className="h-4 w-4" />
                     <span>
-                      Deposit R {application.dog_price_zar.toLocaleString("en-ZA")} via {paymentMethod}
+                      {currentUser.role === "admin"
+                        ? `Deposit R ${application.dog_price_zar.toLocaleString("en-ZA")} via ${paymentMethod}`
+                        : `Authorize Escrow Deposit via ${paymentMethod}`}
                     </span>
                   </>
                 )}
@@ -347,9 +352,11 @@ export default function CheckoutPage() {
                   <span className="font-mono font-bold text-slate-900">{application.id}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
-                  <span>Dog Adoption Fee</span>
+                  <span>Placement Custody</span>
                   <span className="font-bold text-slate-900">
-                    R {application.dog_price_zar.toLocaleString("en-ZA")}
+                    {currentUser.role === "admin"
+                      ? `R ${application.dog_price_zar.toLocaleString("en-ZA")}`
+                      : "PLF Operations Trust Custody"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
@@ -364,9 +371,11 @@ export default function CheckoutPage() {
 
               {/* Total */}
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900">Total Escrow Deposit</span>
-                <span className="text-2xl font-extrabold text-brand-600">
-                  R {application.dog_price_zar.toLocaleString("en-ZA")}
+                <span className="text-sm font-bold text-slate-900">Placement Status</span>
+                <span className="text-lg font-extrabold text-brand-600">
+                  {currentUser.role === "admin"
+                    ? `R ${application.dog_price_zar.toLocaleString("en-ZA")}`
+                    : "PLF Escrow Secured"}
                 </span>
               </div>
 

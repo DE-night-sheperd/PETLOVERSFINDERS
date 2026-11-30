@@ -131,8 +131,7 @@ export default function ApplyPage() {
                 <div>
                   <div className="font-bold text-slate-900">Escrow Deposit Payment</div>
                   <div className="text-slate-500">
-                    Once approved, you'll deposit R {dog.listing_price_zar.toLocaleString("en-ZA")} into
-                    safe PLF escrow.
+                    Once your background check is approved, placement escrow will be securely processed through official PLF trust custody.
                   </div>
                 </div>
               </div>
@@ -142,7 +141,7 @@ export default function ApplyPage() {
                   3
                 </div>
                 <div>
-                  <div className="font-bold text-slate-900">SAVC Vet Clearance & Handover</div>
+                  <div className="font-bold text-slate-900">SAVC Vet Clearance &amp; Handover</div>
                   <div className="text-slate-500">
                     The rehomer takes {dog.name} to a partner vet with the 15% voucher, and you meet for
                     the handover.
@@ -159,13 +158,6 @@ export default function ApplyPage() {
             >
               <span>Track in My Dashboard</span>
               <ArrowRight className="h-4 w-4" />
-            </Link>
-
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-            >
-              <span>Test Admin Approval (Demo)</span>
             </Link>
           </div>
         </div>
@@ -202,9 +194,10 @@ export default function ApplyPage() {
         </div>
 
         <div className="rounded-2xl bg-slate-900 px-4 py-2.5 text-white text-right shrink-0">
-          <span className="text-[10px] uppercase font-bold text-slate-400 block">Adoption Fee</span>
-          <span className="text-lg font-extrabold text-amber-400">
-            R {dog.listing_price_zar.toLocaleString("en-ZA")}
+          <span className="text-[10px] uppercase font-bold text-slate-400 block">Placement Security</span>
+          <span className="text-sm font-extrabold text-emerald-400 flex items-center gap-1 mt-0.5">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <span>PLF Escrow Protected</span>
           </span>
         </div>
       </div>
@@ -452,9 +445,9 @@ export default function ApplyPage() {
                 <span className="font-bold">{dog.name} ({dog.breed})</span>
               </div>
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <span className="text-xs text-slate-400">Total Adoption Deposit</span>
-                <span className="text-xl font-extrabold text-amber-400">
-                  R {dog.listing_price_zar.toLocaleString("en-ZA")}
+                <span className="text-xs text-slate-400">Placement Custody</span>
+                <span className="text-sm font-extrabold text-emerald-400">
+                  Confidential PLF Trust Escrow
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs text-slate-300">

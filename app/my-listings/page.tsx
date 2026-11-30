@@ -66,11 +66,17 @@ export default function MyListingsPage() {
                       </div>
                       <div className="text-right">
                         <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                          Adoption Fee
+                          Placement Security
                         </span>
-                        <span className="text-sm font-extrabold text-brand-700">
-                          R {dog.listing_price_zar.toLocaleString("en-ZA")}
-                        </span>
+                        {currentUser.role === "admin" ? (
+                          <span className="text-xs font-bold text-purple-700 font-mono">
+                            R {dog.listing_price_zar.toLocaleString("en-ZA")} (Admin)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            PLF Escrow
+                          </span>
+                        )}
                       </div>
                     </div>
 

@@ -68,7 +68,6 @@ export default function NewDogPage() {
   const [gender, setGender] = useState<"Male" | "Female">("Male");
   const [size, setSize] = useState<"Small" | "Medium" | "Large">("Medium");
   const [location, setLocation] = useState("Johannesburg (Randburg)");
-  const [priceZar, setPriceZar] = useState<number>(1450);
   const [primaryImage, setPrimaryImage] = useState(PHOTO_PRESETS[0].url);
   const [description, setDescription] = useState("");
   const [story, setStory] = useState("");
@@ -114,7 +113,7 @@ export default function NewDogPage() {
       gender,
       size,
       location,
-      listing_price_zar: Number(priceZar) || 1200,
+      listing_price_zar: 1200, // Fixed internal baseline administered confidentially by PLF Operations
       status,
       primary_image: primaryImage,
       gallery: [primaryImage],
@@ -282,27 +281,17 @@ export default function NewDogPage() {
                 />
               </div>
 
-              <div className="sm:col-span-2">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">
-                    Adoption Fee (ZAR)
-                  </label>
-                  <span className="text-xs font-bold text-emerald-600">
-                    You receive 90%: R {Math.round(priceZar * 0.9).toLocaleString("en-ZA")}
+              <div className="sm:col-span-2 rounded-2xl bg-brand-50/70 border border-brand-200/80 p-4 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-brand-700 shrink-0" />
+                  <span className="text-xs font-bold text-brand-900 uppercase tracking-wider">
+                    Confidential Financial Placement &amp; Anti-Breeding Protocol
                   </span>
                 </div>
-                <input
-                  type="number"
-                  min="400"
-                  max="10000"
-                  step="50"
-                  value={priceZar}
-                  onChange={(e) => setPriceZar(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500"
-                />
-                <span className="text-[11px] text-slate-500 mt-1 block">
-                  PLF retains 10% to cover the SAVC vet voucher discount and escrow fraud protection.
-                </span>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  In compliance with PetLoversFinders welfare standards, rehomers do not set, view, or negotiate dog prices.
+                  All placement finances, escrow custody, and SAVC veterinary vouchers are managed strictly and confidentially by PLF Administration to safeguard animal welfare and eliminate commercial breeding.
+                </p>
               </div>
             </div>
 
@@ -487,12 +476,10 @@ export default function NewDogPage() {
                   </span>
                 </div>
                 <div className="absolute bottom-3 left-3">
-                  <div className="rounded-xl bg-slate-900/85 backdrop-blur-md px-3 py-1 text-white">
-                    <span className="text-[10px] uppercase font-bold text-slate-300 block">
-                      Adoption Fee
-                    </span>
-                    <span className="text-sm font-extrabold">
-                      R {Number(priceZar || 0).toLocaleString("en-ZA")}
+                  <div className="flex items-center gap-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md px-3 py-1.5 text-white shadow-xs">
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                    <span className="text-[11px] font-semibold text-slate-100">
+                      PLF Admin Escrow Protected
                     </span>
                   </div>
                 </div>
