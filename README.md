@@ -1,149 +1,77 @@
 # petLoversFinders (PLF)
 
-A South African pet rehoming platform that keeps the process safe, transparent, and centrally managed through PLF.
+A South African dog rehoming platform that keeps the process safe, transparent, and centrally managed through PLF.
 
 ## Overview
 
-petLoversFinders is built to help:
-- Rehomers list dogs for adoption
-- Adopters discover suitable dogs and apply
-- PLF admins review listings and applications
-- Escrow holds payment securely during the process
-- Rehomers complete pre-handover veterinary clearance
-- Admins verify documentation and release funds after handover
-
-This project follows a middleman model:
-- Rehomers and adopters do not communicate directly
-- All communication is routed through PLF admins
-- Public pages hide seller contact details
-- Adoption price is set by the rehomer and reviewed by PLF
+petLoversFinders is built around a trusted middleman model:
+- **Rehomers** list dogs for adoption and set custom adoption fees
+- **PLF Admins** review listings, approve applications, verify vet clearance documents, and release escrow after handover
+- **Adopters** browse verified listings, apply through PLF, and pay adoption fees into PayFast-ready escrow
+- **No direct contact** between rehomers and adopters — all communication is routed through PLF
 
 ## Tech stack
 
-- Next.js 14 (App Router)
+- Next.js 16 (App Router) & React 19
 - TypeScript
-- Tailwind CSS
-- Lucide React icons
-- Supabase
-- PostgreSQL
-- PayFast / Ozow-ready architecture
+- Tailwind CSS v4
+- PostgreSQL & Drizzle ORM (`src/db/schema.ts`)
+- PayFast-ready escrow signing & ITN webhook (`src/lib/payments.ts`, `src/app/api/payments/`)
 
 ## Repository structure
 
-```bash
-app/
-  admin/
-  apply/
-  checkout/
-  dogs/
-  rehomer/
-  globals.css
-  layout.tsx
-  page.tsx
-components/
-  Navbar.tsx
-  Footer.tsx
-  DogCard.tsx
-lib/
-  mock-data.ts
-  types.ts
-schema.sql
-package.json
-next.config.mjs
-tailwind.config.ts
-postcss.config.js
-```
-
-## Current status
-
-This repository currently includes:
-- a working starter Next.js app shell
-- public catalog and dog detail pages
-- adopter application form
-- rehomer listing UI
-- admin dashboard concept
-- custom pricing support rather than a fixed R400 default
-- SQL schema for profiles, listings, applications, escrow, and vouchers
-
-This is a product foundation and demo flow, and it still needs:
-- real Supabase authentication and role checks
-- live database integration
-- payment webhook logic
-- escrow payout logic
-- API routes/server actions
-- document upload handling
-- production-grade admin workflows
-
-## Local preview
-
-To run the project locally:
-
-```bash
-npm install
-npm run dev
-```
-
-Then open:
-
 ```text
-http://localhost:3000
+src/
+  app/
+    admin/        # Admin dashboard and application review
+    adopter/      # Adopter dashboard and application tracking
+    api/          # Health, dogs, donations, and payment endpoints
+    checkout/     # Escrow checkout flow
+    dogs/         # Public dog catalogue, details, and application form
+    donate/       # Community fund & vet voucher donations
+    login/        # Role-based demo sign-in
+    rehomer/      # Rehomer listings and new listing creation
+  components/     # Shared UI components, forms, and timelines
+  db/             # Drizzle schema and PostgreSQL pool
+  lib/            # Server actions, queries, formatting, payments, session
+scripts/
+  seed.mjs        # Database seed script
+drizzle.config.json
 ```
 
-## Build for production
+## Local setup
 
-```bash
-npm run build
-npm run start
-```
+1. Copy `.env.example` to `.env.local` and configure `DATABASE_URL` (defaults to `postgresql://postgres:postgres@127.0.0.1:5432/app_db`):
 
-## Environment variables
+   ```bash
+   cp .env.example .env.local
+   ```
 
-Create a `.env.local` file with values such as:
+2. Install dependencies:
 
-```bash
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-```
+   ```bash
+   npm install
+   ```
 
-## Database setup
+3. Ensure PostgreSQL is running and push the Drizzle schema, then seed sample data:
 
-Import the schema from `schema.sql` into your Supabase PostgreSQL database.
+   ```bash
+   npx drizzle-kit push
+   node scripts/seed.mjs
+   ```
 
-## Key product flow
+4. Start the development server:
 
-```text
-Rehomer lists dog
-  -> Admin reviews listing
-  -> Listing goes live
-  -> Adopter applies
-  -> Admin approves application
-  -> Adopter pays escrow deposit
-  -> Vet voucher generated
-  -> Rehomer completes vet clearance
-  -> Admin verifies documents
-  -> Handover completed
-  -> Escrow payout released to rehomer
-```
+   ```bash
+   npm run dev
+   ```
 
-## Notes
+   Open `http://localhost:3000`.
 
-- Public UI does not expose rehomer contact details.
-- The platform keeps PLF as the trusted middleman.
-- Listing pricing is customizable by the rehomer.
-- Escrow and payout logic should remain server-authoritative and validated.
+## Scripts
 
-## Next milestones
-
-Recommended next steps:
-1. Add Supabase auth and profile creation
-2. Replace mock data with database-backed queries
-3. Implement admin approval workflows
-4. Add payment webhook and escrow verification
-5. Add QR/voucher PDF generation
-6. Add file uploads for vet clearance documentation
-7. Add secure RLS policies and production validation
-
-## License
-
-This project is currently a starter application for development and demonstration purposes.
+- `npm run dev` — Start Next.js development server
+- `npm run build` — Build for production
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint
+- `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
