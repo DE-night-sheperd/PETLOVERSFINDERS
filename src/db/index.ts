@@ -7,22 +7,24 @@ const globalForDb = globalThis as typeof globalThis & {
 };
 
 function getPool(): Pool {
+  const existing = globalForDb.__arenaNextJsPostgresqlPool;
+  if (existing) return existing;
+
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is required");
   }
 
-  const existing = globalForDb.__arenaNextJsPostgresqlPool;
-  if (existing) return existing;
-
   const isLocal = /127\.0\.0\.1|localhost/.test(databaseUrl);
+  const max = Number.parseInt(process.env.DB_POOL_MAX ?? "5", 10);
   const created = new Pool({
     connectionString: databaseUrl,
+    max: Number.isFinite(max) && max > 0 ? max : 5,
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 10_000,
     ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
   });
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__arenaNextJsPostgresqlPool = created;
-  }
+  globalForDb.__arenaNextJsPostgresqlPool = created;
   return created;
 }
 
@@ -31,9 +33,7 @@ function getDb(): ReturnType<typeof drizzle> {
   if (existing) return existing;
 
   const created = drizzle(getPool());
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__arenaNextJsPostgresqlDb = created;
-  }
+  globalForDb.__arenaNextJsPostgresqlDb = created;
   return created;
 }
 
